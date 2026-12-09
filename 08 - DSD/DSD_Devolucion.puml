@@ -1,0 +1,113 @@
+@startuml
+skinparam style strictuml
+skinparam monochrome true
+skinparam sequenceMessageAlign center
+hide footbox
+
+title Francisco Lencina, Nicolas Bruno y Alexis Gomez\nDiagrama de Secuencia de Diseño - Caso de uso: Registrar Animal Devuelto
+
+actor "<u>refugio:Refugio</u>" as R
+participant "<u>crd:ControladorRegistrarAnimalDevuelto</u>" as C
+participant "<u>can:«Singleton»CatalogoAnimales</u>" as CAN
+participant "<u>animales[i]:Animal</u>" as ANS
+participant "<u>an:Animal</u>" as AN
+participant "<u>cap:«Singleton»CatalogoAdopciones</u>" as CAP
+participant "<u>cco:«Singleton»CatalogoCorrales</u>" as CCO
+participant "<u>corrales[i]:Corral</u>" as COS
+participant "<u>co:Corral</u>" as CO
+
+R -> C : ingresarSeccionAnimales()
+activate C
+C -> CAN : obtenerAnimales()
+activate CAN
+CAN --> C : «animales : List<Animal>»
+deactivate CAN
+C --> R : «registro de animales al día»
+deactivate C
+
+loop hasta asignar un corral con espacio
+    R -> C : marcarDevuelto(alias : String)
+    activate C
+    C -> CAN : buscarAnimal(alias : String)
+    activate CAN
+    loop para cada e en animales
+        CAN -> ANS : getAlias()
+        activate ANS
+        ANS --> CAN : «alias : String»
+        deactivate ANS
+    end
+    note right of CAN : si alias = alias\nan = animales[i]\ncortar iteración
+    CAN --> C : «an : Animal»
+    deactivate CAN
+
+    C -> AN : marcarDevuelto()
+    activate AN
+    AN --> C
+    deactivate AN
+    C -> CAP : eliminarAdopcion(alias : String)
+    activate CAP
+    CAP --> C
+    deactivate CAP
+    C --> R : «adopción y plazo eliminados + solicitud de nuevo corral»
+    deactivate C
+
+    loop hasta ingresar un número de corral correcto
+        R -> C : asignarCorral(alias : String, numeroCorral : Integer)
+        activate C
+        C -> CCO : buscarCorral(numeroCorral : Integer)
+        activate CCO
+        loop para cada e en corrales
+            CCO -> COS : getNumero()
+            activate COS
+            COS --> CCO : «numero : Integer»
+            deactivate COS
+        end
+        note right of CCO : si numero = numeroCorral\nco = corrales[i]\ncortar iteración
+        CCO --> C : «co : Corral»
+        deactivate CCO
+
+        alt número inexistente o erróneo (co = nulo)
+            C --> R : «mensaje de error: corral incorrecto»
+        else else
+            C -> CO : tieneEspacio()
+            activate CO
+            CO --> C : «espacio : Boolean»
+            deactivate CO
+            alt corral lleno
+                C --> R : «mensaje de error: corral lleno»
+            else else
+                C -> AN : asignarCorral(co : Corral)
+                activate AN
+                AN --> C
+                deactivate AN
+                C -> CO : agregarAnimal(an : Animal)
+                activate CO
+                CO --> C
+                deactivate CO
+                C --> R : «opción de marcar como adoptable»
+            end
+        end
+        deactivate C
+    end
+end
+
+alt animal en condiciones de ser adoptado
+    R -> C : marcarAdoptable(alias : String)
+    activate C
+    C -> AN : marcarAdoptable()
+    activate AN
+    AN --> C
+    deactivate AN
+    C --> R : «añadido a adoptables, registro finalizado»
+    deactivate C
+else else
+    R -> C : marcarCondicionPendiente(alias : String)
+    activate C
+    C -> AN : marcarCondicionPendiente()
+    activate AN
+    AN --> C
+    deactivate AN
+    C --> R : «condición de adoptable pendiente»
+    deactivate C
+end
+@enduml

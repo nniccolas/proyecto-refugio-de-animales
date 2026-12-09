@@ -1,0 +1,154 @@
+@startuml
+skinparam style strictuml
+skinparam monochrome true
+skinparam sequenceMessageAlign center
+hide footbox
+
+title Francisco Lencina, Nicolas Bruno y Alexis Gomez\nDiagrama de Secuencia de Diseño - Caso de uso: Adopción
+
+actor "<u>refugio:Refugio</u>" as R
+participant "<u>ca:ControladorAdopcion</u>" as C
+actor "<u>adoptante:Adoptante</u>" as A
+participant "<u>cad:«Singleton»CatalogoAdoptantes</u>" as CAD
+participant "<u>adoptantes[i]:Adoptante</u>" as ADS
+participant "<u>ad:Adoptante</u>" as AD
+participant "<u>can:«Singleton»CatalogoAnimales</u>" as CAN
+participant "<u>animales[i]:Animal</u>" as ANS
+participant "<u>an:Animal</u>" as AN
+
+R -> C : evaluarAdoptante(datosPersonales : DatosPersonales)
+activate C
+C -> CAD : buscarAdoptante(dni : String)
+activate CAD
+loop para cada e en adoptantes
+    CAD -> ADS : getDni()
+    activate ADS
+    ADS --> CAD : «dni : String»
+    deactivate ADS
+end
+note right of CAD : si dni = dni\nad = adoptantes[i]\ncortar iteración
+CAD --> C : «ad : Adoptante»
+deactivate CAD
+
+C -> AD : validarDatos(datosPersonales : DatosPersonales)
+activate AD
+AD --> C : «datosValidos : Boolean»
+deactivate AD
+C -> AD : tieneAdopcionReciente()
+activate AD
+AD --> C : «reciente : Boolean»
+deactivate AD
+alt datos incorrectos o incompletos
+    C --> R : «advertencia de datos erróneos»
+else adoptó recientemente
+    C --> R : «proceso de adopción bloqueado»
+else else
+    C --> R : «datos válidos y sin adopción reciente»
+    deactivate C
+
+    R -> C : verificarAntecedentes(dni : String)
+    activate C
+    C -> AD : tieneAntecedentes()
+    activate AD
+    AD --> C : «antecedentes : Boolean»
+    deactivate AD
+    alt tiene antecedentes penales o causas
+        C --> R : «proceso de adopción bloqueado»
+    else else
+        C --> R : «sin antecedentes ni causas»
+        deactivate C
+
+        R -> C : iniciarCuestionario(dni : String)
+        activate C
+        create participant "<u>cu:Cuestionario</u>" as CU
+        C --> CU : create()
+        C -> CU : obtenerPreguntas()
+        activate CU
+        CU --> C : «preguntas : List<Pregunta>»
+        deactivate CU
+        C --> A : «cuestionario»
+        C --> R : «cuestionario enviado»
+        deactivate C
+
+        A -> C : responderCuestionario(respuestas : List<Respuesta>)
+        activate C
+        C -> CU : registrarRespuestas(respuestas : List<Respuesta>)
+        activate CU
+        CU --> C : «respuestas : List<Respuesta>»
+        deactivate CU
+        C --> R : «respuestas del adoptante»
+        C --> A : «respuestas registradas»
+        deactivate C
+
+        alt cumple las condiciones
+            R -> C : aprobarAdoptante(dni : String)
+            activate C
+            C -> AD : aprobar()
+            activate AD
+            AD --> C
+            deactivate AD
+            C -> CAN : obtenerDisponibles()
+            activate CAN
+            loop para cada a en animales
+                CAN -> ANS : estaDisponible()
+                activate ANS
+                ANS --> CAN : «disponible : Boolean»
+                deactivate ANS
+            end
+            CAN --> C : «disponibles : List<Animal>»
+            deactivate CAN
+            C --> R : «adoptante apto»
+            C --> A : «animales disponibles (alias, nombre, especie, sexo)»
+            deactivate C
+
+            opt encuentra un animal que le gusta
+                A -> C : seleccionarAnimal(alias : String)
+                activate C
+                C -> CAN : buscarAnimal(alias : String)
+                activate CAN
+                loop para cada e en animales
+                    CAN -> ANS : getAlias()
+                    activate ANS
+                    ANS --> CAN : «alias : String»
+                    deactivate ANS
+                end
+                note right of CAN : si alias = alias\nan = animales[i]\ncortar iteración
+                CAN --> C : «an : Animal»
+                deactivate CAN
+
+                create participant "<u>adp:Adopcion</u>" as ADP
+                C --> ADP : create(ad : Adoptante, an : Animal)
+                C -> AN : marcarAdoptado()
+                activate AN
+                AN --> C
+                deactivate AN
+                C -> ADP : generarPeriodoArrepentimiento()
+                activate ADP
+                ADP --> C
+                deactivate ADP
+                C -> AD : agregarAdopcion(adp : Adopcion)
+                activate AD
+                AD --> C
+                deactivate AD
+                C --> R : «aviso de adopción»
+                C --> A : «adopción registrada + período de arrepentimiento»
+                deactivate C
+
+                A -> C : confirmarRecepcionAnimal(alias : String)
+                activate C
+                C --> A : «adopción finalizada»
+                deactivate C
+            end
+        else else
+            R -> C : rechazarAdoptante(dni : String)
+            activate C
+            C -> AD : rechazar()
+            activate AD
+            AD --> C
+            deactivate AD
+            C --> R : «proceso bloqueado y rechazo registrado»
+            deactivate C
+        end
+    end
+end
+@enduml

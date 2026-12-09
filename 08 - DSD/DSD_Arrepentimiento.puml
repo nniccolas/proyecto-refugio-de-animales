@@ -1,0 +1,99 @@
+@startuml
+skinparam style strictuml
+skinparam monochrome true
+skinparam sequenceMessageAlign center
+hide footbox
+
+title Francisco Lencina, Nicolas Bruno y Alexis Gomez\nDiagrama de Secuencia de Diseño - Caso de uso: Arrepentimiento
+
+actor "<u>adoptante:Adoptante</u>" as A
+participant "<u>car:ControladorArrepentimiento</u>" as C
+actor "<u>refugio:Refugio</u>" as R
+participant "<u>cap:«Singleton»CatalogoAdopciones</u>" as CAP
+participant "<u>adopciones[i]:Adopcion</u>" as ADPS
+participant "<u>adp:Adopcion</u>" as ADP
+participant "<u>an:Animal</u>" as AN
+
+A -> C : comunicarArrepentimiento(idAdopcion : String)
+activate C
+C --> R : «aviso de arrepentimiento»
+C --> A : «solicitud recibida»
+deactivate C
+
+R -> C : validarArrepentimiento(idAdopcion : String)
+activate C
+C -> CAP : buscarAdopcion(idAdopcion : String)
+activate CAP
+loop para cada e en adopciones
+    CAP -> ADPS : getId()
+    activate ADPS
+    ADPS --> CAP : «id : String»
+    deactivate ADPS
+end
+note right of CAP : si id = idAdopcion\nadp = adopciones[i]\ncortar iteración
+CAP --> C : «adp : Adopcion»
+deactivate CAP
+
+C -> ADP : plazoVigente()
+activate ADP
+ADP --> C : «vigente : Boolean»
+deactivate ADP
+C -> ADP : validar()
+activate ADP
+ADP --> C : «valida : Boolean»
+deactivate ADP
+alt plazo de arrepentimiento vencido
+    C --> R : «no se puede ejecutar: plazo vencido»
+    C --> A : «no se puede ejecutar: plazo vencido»
+else no se logra validar
+    C --> R : «mensaje de error»
+else else
+    C -> ADP : registrarArrepentimiento()
+    activate ADP
+    ADP --> C
+    deactivate ADP
+    C --> R : «arrepentimiento validado y registrado»
+    C --> A : «arrepentimiento registrado»
+    deactivate C
+
+    alt el animal es devuelto
+        note over A, R : El Adoptante entrega el animal al Refugio
+
+        R -> C : marcarDevuelto(alias : String)
+        activate C
+        C -> ADP : getAnimal()
+        activate ADP
+        ADP --> C : «an : Animal»
+        deactivate ADP
+        C -> AN : marcarDevuelto()
+        activate AN
+        AN --> C
+        deactivate AN
+        C -> CAP : eliminarAdopcion(idAdopcion : String)
+        activate CAP
+        CAP --> C
+        deactivate CAP
+        C --> R : «adopción y plazo de devolución eliminados»
+        deactivate C
+
+        R -> C : registrarAnimalAdoptable(alias : String)
+        activate C
+        C -> AN : marcarAdoptable()
+        activate AN
+        AN --> C
+        deactivate AN
+        C --> R : «animal registrado como adoptable»
+        deactivate C
+    else else
+        R -> C : informarNoDevolucion(idAdopcion : String)
+        activate C
+        C -> ADP : bloquearArrepentimiento()
+        activate ADP
+        ADP --> C
+        deactivate ADP
+        C --> R : «arrepentimiento bloqueado»
+        C --> A : «arrepentimiento bloqueado»
+        deactivate C
+    end
+end
+@enduml

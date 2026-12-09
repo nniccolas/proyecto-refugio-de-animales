@@ -1,0 +1,54 @@
+@startuml
+skinparam style strictuml
+skinparam monochrome true
+skinparam sequenceMessageAlign center
+hide footbox
+
+title Francisco Lencina, Nicolas Bruno y Alexis Gomez\nDiagrama de Secuencia de Diseño - Caso de uso: Registrar Empleado Entrante
+
+actor "<u>refugio:Refugio</u>" as R
+participant "<u>cre:ControladorRegistrarEmpleado</u>" as C
+participant "<u>cem:«Singleton»CatalogoEmpleados</u>" as CEM
+
+R -> C : ingresarSeccionEmpleados()
+activate C
+C -> CEM : obtenerEmpleados()
+activate CEM
+CEM --> C : «empleados : List<Empleado>»
+deactivate CEM
+C --> R : «lista de empleados actuales»
+deactivate C
+
+R -> C : registrarNuevoEmpleado()
+activate C
+C --> R : «formulario de datos del empleado»
+deactivate C
+
+loop hasta que los datos sean válidos
+    R -> C : ingresarDatosEmpleado(datosPersonales : DatosPersonales, datosAcademicos : DatosAcademicos,\nrol : String, puesto : String, contraseña : String)
+    activate C
+    C -> CEM : validarDatos(datosPersonales : DatosPersonales, datosAcademicos : DatosAcademicos)
+    activate CEM
+    CEM --> C : «válidos : Boolean»
+    deactivate CEM
+    alt datos válidos
+        create participant "<u>emp:Empleado</u>" as EMP
+        C --> EMP : create(datosPersonales, datosAcademicos, rol, puesto, contraseña)
+        opt interesado y apto para adoptar
+            C -> EMP : registrarAptitudAdopcion()
+            activate EMP
+            EMP --> C
+            deactivate EMP
+            C --> R : «aptitud para adoptar registrada»
+        end
+        C -> CEM : agregar(emp : Empleado)
+        activate CEM
+        CEM --> C
+        deactivate CEM
+        C --> R : «empleado registrado y habilitado»
+    else else
+        C --> R : «mensaje de error»
+    end
+    deactivate C
+end
+@enduml

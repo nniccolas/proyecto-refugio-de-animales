@@ -1,0 +1,124 @@
+@startuml
+skinparam style strictuml
+skinparam monochrome true
+skinparam sequenceMessageAlign center
+hide footbox
+
+title Francisco Lencina, Nicolas Bruno y Alexis Gomez\nDiagrama de Secuencia de Diseño - Caso de uso: Registrar Corrales
+
+actor "<u>refugio:Refugio</u>" as R
+participant "<u>crc:ControladorRegistrarCorral</u>" as C
+participant "<u>can:«Singleton»CatalogoAnimales</u>" as CAN
+participant "<u>animales[i]:Animal</u>" as ANS
+participant "<u>cco:«Singleton»CatalogoCorrales</u>" as CCO
+participant "<u>corrales[i]:Corral</u>" as COS
+participant "<u>an:Animal</u>" as AN
+participant "<u>«multiobjeto»\nanimalesCorral:Animal</u>" as MA
+
+R -> C : ingresarSeccionAnimales()
+activate C
+C -> CAN : obtenerAnimales()
+activate CAN
+CAN --> C : «animales : List<Animal>»
+deactivate CAN
+C --> R : «registro de animales al día»
+deactivate C
+
+R -> C : ingresarSeccionCorrales()
+activate C
+C -> CCO : obtenerCorrales()
+activate CCO
+loop para cada e en corrales
+    CCO -> COS : estaOcupado()
+    activate COS
+    COS --> CCO : «ocupado : Boolean»
+    deactivate COS
+    CCO -> COS : getCantidadAnimales()
+    activate COS
+    COS --> CCO : «cantidad : Integer»
+    deactivate COS
+end
+CCO --> C : «corrales : List<Corral>»
+deactivate CCO
+C --> R : «corrales, ocupación y cantidad de animales»
+deactivate C
+
+R -> C : agregarNuevoCorral()
+activate C
+C -> CCO : hayEspacio()
+activate CCO
+CCO --> C : «hayEspacio : Boolean»
+deactivate CCO
+alt no hay espacio para nuevos corrales (hayEspacio = falso)
+    C --> R : «mensaje de error + opción de borrar corrales»
+else else
+    C --> R : «ventana de registro de corrales»
+    deactivate C
+
+    loop hasta que el número no esté en uso
+        R -> C : ingresarNumeroCorral(numeroCorral : Integer)
+        activate C
+        C -> CCO : existeNumero(numeroCorral : Integer)
+        activate CCO
+        loop para cada e en corrales
+            CCO -> COS : getNumero()
+            activate COS
+            COS --> CCO : «numero : Integer»
+            deactivate COS
+        end
+        note right of CCO : si numero = numeroCorral\nexiste = verdadero\ncortar iteración
+        CCO --> C : «existe : Boolean»
+        deactivate CCO
+        alt existe = falso
+            create participant "<u>co:Corral</u>" as CO
+            C --> CO : create(numeroCorral : Integer)
+            C -> CCO : agregar(co : Corral)
+            activate CCO
+            CCO --> C
+            deactivate CCO
+            C --> R : «corral registrado + consulta si hay animales dentro»
+        else else
+            C --> R : «mensaje de error: número en uso»
+        end
+        deactivate C
+    end
+
+    alt no hay animales dentro
+        R -> C : responderNegativo()
+        activate C
+        C --> R : «registro finalizado»
+        deactivate C
+    else else
+        R -> C : responderAfirmativo(listaAlias : List<String>)
+        activate C
+        loop para cada alias en listaAlias
+            C -> CAN : buscarAnimal(alias : String)
+            activate CAN
+            loop para cada e en animales
+                CAN -> ANS : getAlias()
+                activate ANS
+                ANS --> CAN : «alias : String»
+                deactivate ANS
+            end
+            note right of CAN : si alias = alias\nan = animales[i]\ncortar iteración
+            CAN --> C : «an : Animal»
+            deactivate CAN
+
+            C -> CO : agregarAnimal(an : Animal)
+            activate CO
+            CO -> MA : add(an : Animal)
+            activate MA
+            MA --> CO
+            deactivate MA
+            CO --> C
+            deactivate CO
+            C -> AN : asignarCorral(co : Corral)
+            activate AN
+            AN --> C
+            deactivate AN
+        end
+        C --> R : «animales añadidos al registro del corral y de cada animal»
+        deactivate C
+    end
+end
+@enduml
