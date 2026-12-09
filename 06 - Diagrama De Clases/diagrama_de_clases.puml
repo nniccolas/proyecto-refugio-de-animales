@@ -1,0 +1,399 @@
+@startuml
+title Diagrama de Clases - Refugio "Mi Huella"\nFrancisco Lencina, Nicolas Bruno y Alexis Gomez
+
+skinparam monochrome true
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+hide circle
+
+'' ============================ SUPERCLASE ============================
+
+abstract class Persona {
+  - dni : int
+  - nombreCompleto : String
+  - direccion : String
+  - telefono : int
+  - email : String
+  - aptitudAdopcion : String
+  --
+  + Persona(datosPersonales : DatosPersonales)
+  + getDni() : int
+  + setDni(dni : int) : void
+  + getNombreCompleto() : String
+  + setNombreCompleto(nombreCompleto : String) : void
+  + getDireccion() : String
+  + setDireccion(direccion : String) : void
+  + getTelefono() : int
+  + setTelefono(telefono : int) : void
+  + getEmail() : String
+  + setEmail(email : String) : void
+  + getAptitudAdopcion() : String
+  + setAptitudAdopcion(aptitudAdopcion : String) : void
+  + validarDatos(datosPersonales : DatosPersonales) : boolean
+  + registrarAptitudAdopcion() : void
+  + esAptoParaAdoptar() : boolean
+}
+
+'' ============================ SUBCLASES ============================
+
+class Adoptante {
+  - antecedentesPenales : boolean
+  --
+  + Adoptante(datosPersonales : DatosPersonales)
+  + getAntecedentesPenales() : boolean
+  + setAntecedentesPenales(antecedentesPenales : boolean) : void
+  + solicitarAdopcion(alias : String) : Adopcion
+  + ejecutarArrepentimiento(numAdopcion : int, motivo : String, plazo : String) : void
+  + tieneAdopcionReciente() : boolean
+  + tieneAntecedentes() : boolean
+  + aprobar() : void
+  + rechazar() : void
+  + agregarAdopcion(adopcion : Adopcion) : void
+}
+
+class Empleado {
+  - puesto : String
+  - sueldo : float
+  - rol : String
+  - expedienteAcademico : String
+  - contraseña : String
+  --
+  + Empleado(datosPersonales : DatosPersonales, datosAcademicos : DatosAcademicos, rol : String, puesto : String, contraseña : String)
+  + getPuesto() : String
+  + setPuesto(puesto : String) : void
+  + getSueldo() : float
+  + setSueldo(sueldo : float) : void
+  + getRol() : String
+  + setRol(rol : String) : void
+  + getExpedienteAcademico() : String
+  + setExpedienteAcademico(expedienteAcademico : String) : void
+  + getContraseña() : String
+  + setContraseña(contraseña : String) : void
+  + iniciarSesion(contraseña : String) : boolean
+}
+
+'' ============================ DOMINIO ============================
+
+class Refugio {
+  - nombre : String
+  - localizacion : String
+  - telefono : int
+  - email : String
+  - horario : String
+  --
+  + Refugio(nombre : String, localizacion : String, telefono : int, email : String, horario : String)
+  + getNombre() : String
+  + setNombre(nombre : String) : void
+  + getLocalizacion() : String
+  + setLocalizacion(localizacion : String) : void
+  + getTelefono() : int
+  + setTelefono(telefono : int) : void
+  + getEmail() : String
+  + setEmail(email : String) : void
+  + getHorario() : String
+  + setHorario(horario : String) : void
+  + registrarAnimal(alias : String, especie : String, nombre : String, sexo : String) : Animal
+  + registrarEmpleado(dni : int, nombre : String, puesto : String, rol : String, expediente : String, direccion : String, telefono : int, email : String) : Empleado
+  + registrarAdopcion(adoptante : Adoptante, animal : Animal, fecha : Date) : Adopcion
+  + registrarCorral(numero : int, capacidad : int) : Corral
+  + registrarAnimalDevuelto(alias : String, corral : Corral) : Animal
+}
+
+class Animal {
+  - identificador : int
+  - alias : String
+  - especie : String
+  - nombre : String
+  - sexo : String
+  - estado : String
+  --
+  + Animal(nombre : String, sexo : String, especie : String, alias : String)
+  + getIdentificador() : int
+  + setIdentificador(identificador : int) : void
+  + getAlias() : String
+  + setAlias(alias : String) : void
+  + getEspecie() : String
+  + setEspecie(especie : String) : void
+  + getNombre() : String
+  + setNombre(nombre : String) : void
+  + getSexo() : String
+  + setSexo(sexo : String) : void
+  + getEstado() : String
+  + setEstado(estado : String) : void
+  + estaDisponible() : boolean
+  + marcarAdoptable() : void
+  + marcarCondicionPendiente() : void
+  + marcarAdoptado() : void
+  + marcarDevuelto() : void
+  + asignarCorral(corral : Corral) : void
+}
+
+class Corral {
+  - numero : int
+  - capacidad : int
+  --
+  + Corral(numero : int)
+  + getNumero() : int
+  + setNumero(numero : int) : void
+  + getCapacidad() : int
+  + setCapacidad(capacidad : int) : void
+  + getCantidadAnimales() : int
+  + tieneEspacio() : boolean
+  + estaOcupado() : boolean
+  + agregarAnimal(animal : Animal) : void
+}
+
+class Adopcion {
+  - numAdopcion : int
+  - fecha : Date
+  - estado : String
+  - fechaLimiteArrepentimiento : Date
+  --
+  + Adopcion(adoptante : Adoptante, animal : Animal)
+  + getNumAdopcion() : int
+  + setNumAdopcion(numAdopcion : int) : void
+  + getFecha() : Date
+  + setFecha(fecha : Date) : void
+  + getEstado() : String
+  + getFechaLimiteArrepentimiento() : Date
+  + setFechaLimiteArrepentimiento(fechaLimiteArrepentimiento : Date) : void
+  + getAdoptante() : Adoptante
+  + getAnimal() : Animal
+  + actualizarEstado(estado : String) : void
+  + consultarEstadoAdopcion() : String
+  + generarPeriodoArrepentimiento() : void
+  + plazoVigente() : boolean
+  + validar() : boolean
+  + registrarArrepentimiento() : void
+  + bloquearArrepentimiento() : void
+  + crearDevolucion(plazo : String, motivo : String) : Devolucion
+}
+
+class Devolucion {
+  - plazo : String
+  - motivo : String
+  --
+  + Devolucion(plazo : String, motivo : String)
+  + getPlazo() : String
+  + setPlazo(plazo : String) : void
+  + getMotivo() : String
+  + setMotivo(motivo : String) : void
+}
+
+class Cuestionario {
+  - preguntas : List<String>
+  - respuestas : List<String>
+  --
+  + Cuestionario()
+  + obtenerPreguntas() : List<String>
+  + registrarRespuestas(respuestas : List<String>) : void
+  + getRespuestas() : List<String>
+}
+
+class DatosPersonales <<datatype>> {
+  - dni : int
+  - nombreCompleto : String
+  - direccion : String
+  - telefono : int
+  - email : String
+  --
+  + DatosPersonales(dni : int, nombreCompleto : String, direccion : String, telefono : int, email : String)
+  + getDni() : int
+  + getNombreCompleto() : String
+  + getDireccion() : String
+  + getTelefono() : int
+  + getEmail() : String
+}
+
+class DatosAcademicos <<datatype>> {
+  - expedienteAcademico : String
+  --
+  + DatosAcademicos(expedienteAcademico : String)
+  + getExpedienteAcademico() : String
+}
+
+'' ============================ CATÁLOGOS ============================
+
+class CatalogoAdoptantes <<Singleton>> {
+  - {static} instancia : CatalogoAdoptantes
+  - adoptantes : List<Adoptante>
+  --
+  + {static} getInstancia() : CatalogoAdoptantes
+  + buscarAdoptante(dni : int) : Adoptante
+}
+
+class CatalogoAnimales <<Singleton>> {
+  - {static} instancia : CatalogoAnimales
+  - animales : List<Animal>
+  --
+  + {static} getInstancia() : CatalogoAnimales
+  + obtenerAnimales() : List<Animal>
+  + existeAlias(alias : String) : boolean
+  + buscarAnimal(alias : String) : Animal
+  + obtenerDisponibles() : List<Animal>
+  + agregar(animal : Animal) : void
+}
+
+class CatalogoCorrales <<Singleton>> {
+  - {static} instancia : CatalogoCorrales
+  - corrales : List<Corral>
+  --
+  + {static} getInstancia() : CatalogoCorrales
+  + obtenerCorrales() : List<Corral>
+  + buscarCorral(numeroCorral : int) : Corral
+  + hayEspacio() : boolean
+  + existeNumero(numeroCorral : int) : boolean
+  + agregar(corral : Corral) : void
+}
+
+class CatalogoEmpleados <<Singleton>> {
+  - {static} instancia : CatalogoEmpleados
+  - empleados : List<Empleado>
+  --
+  + {static} getInstancia() : CatalogoEmpleados
+  + obtenerEmpleados() : List<Empleado>
+  + validarDatos(datosPersonales : DatosPersonales, datosAcademicos : DatosAcademicos) : boolean
+  + agregar(empleado : Empleado) : void
+}
+
+class CatalogoAdopciones <<Singleton>> {
+  - {static} instancia : CatalogoAdopciones
+  - adopciones : List<Adopcion>
+  --
+  + {static} getInstancia() : CatalogoAdopciones
+  + buscarAdopcion(idAdopcion : int) : Adopcion
+  + eliminarAdopcion(idAdopcion : int) : void
+  + eliminarAdopcionDeAnimal(alias : String) : void
+}
+
+'' ============================ CONTROLADORES ============================
+
+class ControladorAdopcion {
+  - adoptanteActual : Adoptante
+  - cuestionarioActual : Cuestionario
+  - animalActual : Animal
+  - adopcionActual : Adopcion
+  --
+  + evaluarAdoptante(datosPersonales : DatosPersonales) : String
+  + verificarAntecedentes(dni : int) : String
+  + iniciarCuestionario(dni : int) : Cuestionario
+  + responderCuestionario(respuestas : List<String>) : List<String>
+  + aprobarAdoptante(dni : int) : List<Animal>
+  + seleccionarAnimal(alias : String) : Adopcion
+  + confirmarRecepcionAnimal(alias : String) : String
+  + rechazarAdoptante(dni : int) : String
+}
+
+class ControladorRegistrarEmpleado {
+  - empleadoActual : Empleado
+  --
+  + ingresarSeccionEmpleados() : List<Empleado>
+  + registrarNuevoEmpleado() : void
+  + ingresarDatosEmpleado(datosPersonales : DatosPersonales, datosAcademicos : DatosAcademicos, rol : String, puesto : String, contraseña : String) : String
+}
+
+class ControladorRegistrarAnimal {
+  - animalActual : Animal
+  - corralActual : Corral
+  --
+  + ingresarSeccionAnimales() : List<Animal>
+  + agregarNuevoAnimal() : void
+  + ingresarDatosAnimal(nombre : String, sexo : String, especie : String, alias : String) : String
+  + asignarCorral(alias : String, numeroCorral : int) : String
+  + marcarAdoptable(alias : String) : String
+  + marcarCondicionPendiente(alias : String) : String
+}
+
+class ControladorRegistrarAnimalDevuelto {
+  - animalActual : Animal
+  - corralActual : Corral
+  --
+  + ingresarSeccionAnimales() : List<Animal>
+  + marcarDevuelto(alias : String) : String
+  + asignarCorral(alias : String, numeroCorral : int) : String
+  + marcarAdoptable(alias : String) : String
+  + marcarCondicionPendiente(alias : String) : String
+}
+
+class ControladorRegistrarCorral {
+  - corralActual : Corral
+  - animalActual : Animal
+  --
+  + ingresarSeccionAnimales() : List<Animal>
+  + ingresarSeccionCorrales() : List<Corral>
+  + agregarNuevoCorral() : String
+  + ingresarNumeroCorral(numeroCorral : int) : String
+  + responderNegativo() : String
+  + responderAfirmativo(listaAlias : List<String>) : String
+}
+
+class ControladorArrepentimiento {
+  - adopcionActual : Adopcion
+  - animalActual : Animal
+  --
+  + comunicarArrepentimiento(idAdopcion : int) : String
+  + validarArrepentimiento(idAdopcion : int) : String
+  + marcarDevuelto(alias : String) : String
+  + registrarAnimalAdoptable(alias : String) : String
+  + informarNoDevolucion(idAdopcion : int) : String
+}
+
+'' ============================ RELACIONES ============================
+
+'' Herencia
+Persona <|-- Adoptante
+Persona <|-- Empleado
+
+'' Dominio
+Refugio "1" *-- "1..*" Animal : registra
+Refugio "1" *-- "1..*" Corral : posee
+Refugio "1" -- "1..*" Empleado : contrata
+Corral "1" -- "0..*" Animal : aloja
+Adoptante "1" -- "0..*" Adopcion : solicita
+Adopcion "1" -- "1" Animal : incluye
+Adopcion "1" *-- "0..1" Devolucion : puede generar
+Adoptante "1" -- "0..*" Cuestionario : responde
+
+'' Dependencias de los tipos de datos
+Persona ..> DatosPersonales
+Empleado ..> DatosAcademicos
+
+'' Catálogos (agregación)
+CatalogoAdoptantes "1" o-- "0..*" Adoptante : contiene
+CatalogoAnimales "1" o-- "0..*" Animal : contiene
+CatalogoCorrales "1" o-- "0..*" Corral : contiene
+CatalogoEmpleados "1" o-- "0..*" Empleado : contiene
+CatalogoAdopciones "1" o-- "0..*" Adopcion : contiene
+
+'' Controladores (dependencia)
+ControladorAdopcion ..> CatalogoAdoptantes
+ControladorAdopcion ..> CatalogoAnimales
+ControladorAdopcion ..> Adoptante
+ControladorAdopcion ..> Cuestionario
+ControladorAdopcion ..> Animal
+ControladorAdopcion ..> Adopcion
+
+ControladorRegistrarEmpleado ..> CatalogoEmpleados
+ControladorRegistrarEmpleado ..> Empleado
+
+ControladorRegistrarAnimal ..> CatalogoAnimales
+ControladorRegistrarAnimal ..> CatalogoCorrales
+ControladorRegistrarAnimal ..> Animal
+ControladorRegistrarAnimal ..> Corral
+
+ControladorRegistrarAnimalDevuelto ..> CatalogoAnimales
+ControladorRegistrarAnimalDevuelto ..> CatalogoCorrales
+ControladorRegistrarAnimalDevuelto ..> CatalogoAdopciones
+ControladorRegistrarAnimalDevuelto ..> Animal
+ControladorRegistrarAnimalDevuelto ..> Corral
+
+ControladorRegistrarCorral ..> CatalogoCorrales
+ControladorRegistrarCorral ..> CatalogoAnimales
+ControladorRegistrarCorral ..> Corral
+ControladorRegistrarCorral ..> Animal
+
+ControladorArrepentimiento ..> CatalogoAdopciones
+ControladorArrepentimiento ..> Adopcion
+ControladorArrepentimiento ..> Animal
+
+@enduml
